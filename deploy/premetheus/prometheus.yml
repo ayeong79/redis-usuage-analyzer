@@ -1,0 +1,48 @@
+# deploy/prometheus/prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'redis-usage-analyzer'
+    replica: 'local'
+
+# 알림 규칙 파일 로드
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+# 알림 매니저 연동 (선택사항)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# 메트릭 수집 대상 설정
+scrape_configs:
+  # Redis Exporter 메트릭 수집
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    metrics_path: '/metrics'
+    honor_labels: true
+    params:
+      format: ['prometheus']
+
+  # Prometheus 자체 메트릭 (옵션)
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 30s
+
+  # Grafana 메트릭 (옵션)
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['grafana:3000']
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+
+# 원격 저장소 설정 (선택사항 - 프로덕션용)
+# remote_write:
+#   - url: "http://your-remote-prometheus:9090/api/v1/write"

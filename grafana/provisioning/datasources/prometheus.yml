@@ -1,0 +1,34 @@
+# grafana/provisioning/datasources/prometheus.yml
+apiVersion: 1
+
+# Prometheus 데이터소스 자동 설정
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      manageAlerts: true
+      prometheusType: Prometheus
+      prometheusVersion: 2.48.0
+      cacheLevel: 'High'
+      disableMetricsLookup: false
+      customQueryParameters: ''
+      timeInterval: '15s'
+    secureJsonFields: {}
+    version: 1
+    uid: prometheus-uid
+
+# 알림 채널 프로비저닝 (선택사항)
+# notifiers:
+#   - name: slack-notifications
+#     type: slack
+#     uid: slack-uid
+#     settings:
+#       url: YOUR_SLACK_WEBHOOK_URL
+#       channel: '#monitoring'
+#       title: 'Redis Alert'
+#       text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
